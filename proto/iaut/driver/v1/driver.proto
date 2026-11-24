@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package iaut.driver.v1;
 
+import "google/protobuf/struct.proto";
+
 option go_package = "github.com/Vinggui/iaut/api/gen/iaut/driver/v1;driverv1";
 
 // Driver is implemented by every driver process; the kernel is the client.
@@ -15,6 +17,9 @@ service Driver {
   rpc Command(CommandRequest) returns (CommandResponse);
   // Subscribe streams device events (state changes, telemetry, media refs).
   rpc Subscribe(SubscribeRequest) returns (stream Event);
+  // Optional. Unimplemented means this driver has no configuration UI.
+  rpc GetConfiguration(GetConfigurationRequest) returns (Configuration);
+  rpc ApplyConfiguration(ApplyConfigurationRequest) returns (ApplyConfigurationResponse);
   // PrepareBackup lets a driver flush/export its own state.
   rpc PrepareBackup(PrepareBackupRequest) returns (PrepareBackupResponse);
   // Shutdown starts the driver's close cycle; it must return before the deadline.
@@ -26,6 +31,8 @@ message InitRequest {
   string driver_id = 2;
   string data_dir = 3;
   map<string, string> config = 4;
+  // A separate persistent SQLite database for this driver instance.
+  string database_path = 5;
 }
 
 message InitResponse {
@@ -41,6 +48,8 @@ message Manifest {
   string publisher = 4;
   repeated Permission permissions = 5;
   repeated Capability capabilities = 6;
+  // Unspecified (including older drivers) means no configuration interface.
+  Configuration.Mode configuration_mode = 7;
 }
 
 enum Permission {
@@ -153,6 +162,51 @@ message CommandResponse {
 }
 
 message SubscribeRequest {}
+
+message GetConfigurationRequest {}
+
+message Configuration {
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    MODE_NONE = 1;
+    MODE_FORM = 2;
+    MODE_WEBPAGE = 3;
+  }
+  Mode mode = 1;
+  string title = 2;
+  string description = 3;
+  repeated ConfigurationField fields = 4;
+  // An independently hosted HTTP(S) page. IAUT does not pass its credentials.
+  string webpage_url = 5;
+}
+
+message ConfigurationField {
+  enum Type {
+    TYPE_UNSPECIFIED = 0;
+    TYPE_TEXT = 1;
+    TYPE_PASSWORD = 2;
+    TYPE_NUMBER = 3;
+    TYPE_CHECKBOX = 4;
+    TYPE_SELECT = 5;
+  }
+  string key = 1;
+  string label = 2;
+  string description = 3;
+  Type type = 4;
+  bool required = 5;
+  // Current value, except passwords which must never be returned.
+  google.protobuf.Value value = 6;
+  repeated string options = 7;
+}
+
+message ApplyConfigurationRequest {
+  google.protobuf.Struct values = 1;
+}
+
+message ApplyConfigurationResponse {
+  bool ok = 1;
+  string error = 2;
+}
 
 message Event {
   enum Kind {

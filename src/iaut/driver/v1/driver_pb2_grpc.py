@@ -61,6 +61,16 @@ class DriverStub(object):
                 request_serializer=iaut_dot_driver_dot_v1_dot_driver__pb2.SubscribeRequest.SerializeToString,
                 response_deserializer=iaut_dot_driver_dot_v1_dot_driver__pb2.Event.FromString,
                 _registered_method=True)
+        self.GetConfiguration = channel.unary_unary(
+                '/iaut.driver.v1.Driver/GetConfiguration',
+                request_serializer=iaut_dot_driver_dot_v1_dot_driver__pb2.GetConfigurationRequest.SerializeToString,
+                response_deserializer=iaut_dot_driver_dot_v1_dot_driver__pb2.Configuration.FromString,
+                _registered_method=True)
+        self.ApplyConfiguration = channel.unary_unary(
+                '/iaut.driver.v1.Driver/ApplyConfiguration',
+                request_serializer=iaut_dot_driver_dot_v1_dot_driver__pb2.ApplyConfigurationRequest.SerializeToString,
+                response_deserializer=iaut_dot_driver_dot_v1_dot_driver__pb2.ApplyConfigurationResponse.FromString,
+                _registered_method=True)
         self.PrepareBackup = channel.unary_unary(
                 '/iaut.driver.v1.Driver/PrepareBackup',
                 request_serializer=iaut_dot_driver_dot_v1_dot_driver__pb2.PrepareBackupRequest.SerializeToString,
@@ -111,6 +121,19 @@ class DriverServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetConfiguration(self, request, context):
+        """Optional. Unimplemented means this driver has no configuration UI.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ApplyConfiguration(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def PrepareBackup(self, request, context):
         """PrepareBackup lets a driver flush/export its own state.
         """
@@ -152,6 +175,16 @@ def add_DriverServicer_to_server(servicer, server):
                     servicer.Subscribe,
                     request_deserializer=iaut_dot_driver_dot_v1_dot_driver__pb2.SubscribeRequest.FromString,
                     response_serializer=iaut_dot_driver_dot_v1_dot_driver__pb2.Event.SerializeToString,
+            ),
+            'GetConfiguration': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetConfiguration,
+                    request_deserializer=iaut_dot_driver_dot_v1_dot_driver__pb2.GetConfigurationRequest.FromString,
+                    response_serializer=iaut_dot_driver_dot_v1_dot_driver__pb2.Configuration.SerializeToString,
+            ),
+            'ApplyConfiguration': grpc.unary_unary_rpc_method_handler(
+                    servicer.ApplyConfiguration,
+                    request_deserializer=iaut_dot_driver_dot_v1_dot_driver__pb2.ApplyConfigurationRequest.FromString,
+                    response_serializer=iaut_dot_driver_dot_v1_dot_driver__pb2.ApplyConfigurationResponse.SerializeToString,
             ),
             'PrepareBackup': grpc.unary_unary_rpc_method_handler(
                     servicer.PrepareBackup,
@@ -301,6 +334,60 @@ class Driver(object):
             '/iaut.driver.v1.Driver/Subscribe',
             iaut_dot_driver_dot_v1_dot_driver__pb2.SubscribeRequest.SerializeToString,
             iaut_dot_driver_dot_v1_dot_driver__pb2.Event.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetConfiguration(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/iaut.driver.v1.Driver/GetConfiguration',
+            iaut_dot_driver_dot_v1_dot_driver__pb2.GetConfigurationRequest.SerializeToString,
+            iaut_dot_driver_dot_v1_dot_driver__pb2.Configuration.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ApplyConfiguration(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/iaut.driver.v1.Driver/ApplyConfiguration',
+            iaut_dot_driver_dot_v1_dot_driver__pb2.ApplyConfigurationRequest.SerializeToString,
+            iaut_dot_driver_dot_v1_dot_driver__pb2.ApplyConfigurationResponse.FromString,
             options,
             channel_credentials,
             insecure,
