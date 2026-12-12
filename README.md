@@ -13,12 +13,17 @@ redistribution.
 
 ## Install
 
-Requires Python 3.11 or newer on the IAUT host. From this repository:
+Requires Python 3.11 or newer and [uv](https://docs.astral.sh/uv/getting-started/installation/)
+on the IAUT host. From this repository:
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install .
+uv sync --locked
 ```
+
+This installs the driver into its own `.venv` using `uv.lock`. If the driver is
+already running, stop IAUT before syncing its existing environment. `uv sync`
+may remove packages not in the lockfile; preserve the old environment first if
+you need to roll back. Other drivers have separate environments.
 
 In the existing IAUT kernel configuration's `drivers` array, add an entry like
 this, replacing the executable path with the absolute path on your machine:
@@ -136,7 +141,7 @@ logs and command errors report connection problems.
 ## Development
 
 ```sh
-.venv/bin/python -m pip install -e '.[dev]'
+uv sync --locked --extra dev
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python -m grpc_tools.protoc -I proto --python_out=src --grpc_python_out=src proto/iaut/driver/v1/driver.proto
 ```
