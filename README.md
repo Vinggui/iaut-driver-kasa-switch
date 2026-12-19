@@ -11,6 +11,42 @@ This driver has been tested with simulated devices, not physical hardware.
 python-kasa 0.12.0 is a GPL-3.0-or-later dependency; review its license before
 redistribution.
 
+## Optional Compose sidecar
+
+The image uses the same pinned Debian base as IAUT, installs dependencies from
+`uv.lock`, and runs a manager that restarts the driver after it exits. From the
+IAUT directory, build it with:
+
+```sh
+docker compose -f compose.yaml -f ../iaut-driver-kasa-switch/compose.iaut.yaml -f ../iaut-driver-kasa-switch/compose.iaut-build.yaml build kasa
+```
+
+Set `IAUT_KASA_SOURCE` to the driver directory if it is not the sibling shown
+above. Alternatively, set `IAUT_KASA_IMAGE` to a trusted prebuilt image, pull it
+before starting, and omit the build override. The image must include a manager
+that starts the driver on `/run/iaut-kasa/driver.sock` and restarts it after
+shutdown.
+
+Add this entry to the existing `drivers` array of the selected IAUT config:
+
+```json
+{ "id": "kasa", "runtime": "external", "socket": "/run/iaut-kasa/driver.sock", "enabled": true, "source": "local", "config": {} }
+```
+
+Copy `compose.iaut.yaml` to IAUT's `compose.override.yaml` if it does not yet
+exist; otherwise merge the two files without overwriting existing customization.
+The generated helper and direct `docker compose` commands load the local override
+automatically. When passing explicit `-f` arguments, include it last. Restart with
+`up -d --wait`. The driver starts before IAUT so its image can initialize the
+shared volumes with the correct ownership. The sidecar uses host networking for
+LAN broadcast discovery, reducing network isolation; broadcasts may still fail on
+some Docker Desktop or WSL setups.
+
+The separate `kasa-data` volume may contain unencrypted credentials and is not
+included in IAUT's data-volume backup. Back it up separately while IAUT and
+Kasa are stopped. The shared socket is unauthenticated and must not be exposed
+to unrelated containers or users.
+
 ## Install
 
 Requires Python 3.11 or newer and [uv](https://docs.astral.sh/uv/getting-started/installation/)

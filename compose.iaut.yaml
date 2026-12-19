@@ -1,0 +1,32 @@
+services:
+  iaut:
+    depends_on:
+      kasa:
+        condition: service_started
+    volumes:
+      - type: volume
+        source: kasa-socket
+        target: /run/iaut-kasa
+        volume:
+          nocopy: true
+      - type: volume
+        source: kasa-data
+        target: /var/lib/iaut/drivers/kasa
+        volume:
+          nocopy: true
+
+  kasa:
+    image: ${IAUT_KASA_IMAGE:-iaut/kasa:local}
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - kasa-socket:/run/iaut-kasa
+      - kasa-data:/var/lib/iaut/drivers/kasa
+    stop_grace_period: 30s
+
+volumes:
+  kasa-socket:
+  kasa-data:

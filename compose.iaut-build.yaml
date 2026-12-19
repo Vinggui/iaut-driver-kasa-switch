@@ -1,0 +1,4 @@
+services:
+  kasa:
+    build:
+      context: ${IAUT_KASA_SOURCE:-../iaut-driver-kasa-switch}
