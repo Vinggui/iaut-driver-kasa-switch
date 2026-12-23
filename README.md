@@ -76,8 +76,10 @@ this, replacing the executable path with the absolute path on your machine:
 
 Restart IAUT. The driver discovers devices automatically; an administrator can
 review and add them with **+** on the Devices page. Confirm that a switch
-controls the intended device before using it in an automation. Switches default
-to Medium AI security; an administrator can change the policy in IAUT.
+controls the intended device before using it in an automation. Wall-switch and
+dimmer power controls default to Low (level 1) AI security. Plugs and power-strip
+outlets remain Medium (level 2), since they may power non-lighting equipment.
+An administrator can override these defaults in IAUT.
 
 ## Configuration
 

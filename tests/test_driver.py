@@ -17,6 +17,18 @@ from fakes import FakeDevice
 
 
 class ConfigTests(unittest.TestCase):
+    def test_power_security_distinguishes_lights_from_outlets(self):
+        for device_type, expected in (
+            (DeviceType.WallSwitch, pb.IO.AI_SECURITY_LEVEL_LOW),
+            (DeviceType.Dimmer, pb.IO.AI_SECURITY_LEVEL_LOW),
+            (DeviceType.Plug, pb.IO.AI_SECURITY_LEVEL_MEDIUM),
+            (DeviceType.StripSocket, pb.IO.AI_SECURITY_LEVEL_MEDIUM),
+        ):
+            with self.subTest(device_type=device_type):
+                device = FakeDevice(device_type=device_type)
+                _, message = make_device(device, device)
+                self.assertEqual(message.outputs[0].ai_security_level, expected)
+
     def test_dimmer_brightness_is_opt_in(self):
         dimmer = FakeDevice(device_type=DeviceType.Dimmer)
         dimmer.is_on = True
@@ -347,6 +359,12 @@ class DriverTests(unittest.IsolatedAsyncioTestCase):
         parent.children = [left, right]
         self.driver._apply_parent(parent)
         self.assertNotIn(make_device(parent, parent)[1].id, self.driver.records)
+        discovered = await self.driver.Discover(pb.DiscoverRequest(), None)
+        child_keys = {make_device(child, parent)[1].id for child in (left, right)}
+        children = [device for device in discovered.devices if device.id in child_keys]
+        self.assertEqual(len(children), 2)
+        self.assertTrue(all(device.outputs[0].ai_security_level == pb.IO.AI_SECURITY_LEVEL_LOW
+                            for device in children))
         key = make_device(left, parent)[1].id
         response = await self.driver.Command(pb.CommandRequest(device_id=key, io_id="switch", value="on"), None)
         self.assertEqual(response.status, pb.CommandResponse.STATUS_DONE)

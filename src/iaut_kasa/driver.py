@@ -142,8 +142,11 @@ def make_device(device: Device, parent: Device, dimming: bool = False) -> tuple[
     key = "kasa-" + hashlib.sha256(identity.lower().encode()).hexdigest()
     state = "on" if device.is_on else "off"
     power = pb.IO(id="switch", name="Power", type=pb.IO.TYPE_TOGGLE, value=state)
+    power_security = (pb.IO.AI_SECURITY_LEVEL_LOW
+                      if device.device_type in (DeviceType.WallSwitch, DeviceType.Dimmer)
+                      else pb.IO.AI_SECURITY_LEVEL_MEDIUM)
     output = pb.IO(id="switch", name="Power", type=pb.IO.TYPE_TOGGLE, value=state,
-                   ai_security_level=pb.IO.AI_SECURITY_LEVEL_MEDIUM)
+                   ai_security_level=power_security)
     inputs = [power]
     outputs = [output]
     try:
