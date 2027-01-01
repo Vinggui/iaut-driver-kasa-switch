@@ -8,8 +8,7 @@ setup, and firmware updates are not implemented.
 Device/model support depends on python-kasa and the device's firmware.
 
 This driver has been tested with simulated devices, not physical hardware.
-python-kasa 0.12.0 is a GPL-3.0-or-later dependency; review its license before
-redistribution.
+See [License](#license) before redistributing it together with python-kasa.
 
 ## Optional Compose sidecar
 
@@ -67,7 +66,7 @@ this, replacing the executable path with the absolute path on your machine:
 ```json
 {
   "id": "kasa",
-  "cmd": "/home/gladosvm/iaut-driver-kasa-switch/.venv/bin/iaut-driver-kasa-switch",
+  "cmd": "/absolute/path/to/iaut-driver-kasa-switch/.venv/bin/iaut-driver-kasa-switch",
   "enabled": true,
   "source": "local",
   "config": {}
@@ -193,3 +192,10 @@ on `PATH`; its simulator has the device ID
 `kasa-80c7b21836293efb1815e2213c8dee03e3788e7d70ce9f732d6e96b9fd8b0b4d`
 and writable IO `switch`. **Do not run the checker against a real switch unless
 it is safe to change:** it sends a real command.
+
+## License
+
+This driver's own code is under the [MIT license](LICENSE). It needs
+[python-kasa](https://github.com/python-kasa/python-kasa), which is
+GPL-3.0-or-later. Anything you distribute that contains both, such as a container
+image, must follow the GPL as a whole.
